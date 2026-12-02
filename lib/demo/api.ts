@@ -361,7 +361,10 @@ export function demoRequest<T>({
       return { data: db.users.map(publicUser) } as T
     }
 
-    if (segments[0] === "me" && method === "PATCH") {
+    if (
+      (segments[0] === "profile" || segments[0] === "me") &&
+      method === "PATCH"
+    ) {
       const user = currentUser(db, token)
       const payload = body as ProfileInput
       user.name = payload.name?.trim() || user.name
@@ -445,7 +448,11 @@ export function demoRequest<T>({
       } as T
     }
 
-    if (segments[0] === "mine" && method === "GET") {
+    if (
+      (segments[0] === "mine" ||
+        (segments[0] === "owner" && segments[1] === "my")) &&
+      method === "GET"
+    ) {
       const user = currentUser(db, token)
       requireRole(user, ["owner", "admin"])
       return {
@@ -566,6 +573,28 @@ export function demoRequest<T>({
           .map((entry) => db.equipment.find((item) => item._id === entry.equipmentId))
           .filter((item): item is Equipment => Boolean(item)),
       } as T
+    }
+
+    if (segments.length === 0 && method === "POST") {
+      const user = currentUser(db, token)
+      const equipmentId = String((body as { equipmentId?: string })?.equipmentId ?? "")
+      if (!db.equipment.some((item) => item._id === equipmentId)) {
+        throw new DemoApiError("Equipment not found", 404)
+      }
+      if (
+        !db.favorites.some(
+          (entry) =>
+            entry.userId === user._id && entry.equipmentId === equipmentId,
+        )
+      ) {
+        db.favorites.push({
+          userId: user._id,
+          equipmentId,
+          createdAt: new Date().toISOString(),
+        })
+      }
+      write(db)
+      return { success: true } as T
     }
 
     if (segments.length === 1 && method === "POST") {
@@ -699,6 +728,16 @@ export function demoRequest<T>({
 
     const booking = db.bookings.find((item) => item._id === segments[0])
     if (!booking) throw new DemoApiError("Booking not found", 404)
+
+    if (segments.length === 1 && method === "GET") {
+      const user = currentUser(db, token)
+      const allowed =
+        user.role === "admin" ||
+        booking.customer._id === user._id ||
+        booking.owner._id === user._id
+      if (!allowed) throw new DemoApiError("Not permitted", 403)
+      return { data: booking } as T
+    }
 
     if (segments[1] === "status" && method === "PATCH") {
       const user = currentUser(db, token)

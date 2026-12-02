@@ -50,12 +50,17 @@ export function isTokenValid(token: string | null): boolean {
   return payload.exp * 1000 > Date.now() + 15_000
 }
 
-export function saveSession(token: string, user: User) {
+export function saveToken(token: string) {
   if (!isBrowser()) return
   window.localStorage.setItem(TOKEN_COOKIE, token)
-  window.localStorage.setItem(USER_KEY, JSON.stringify(user))
   const secure = window.location.protocol === "https:" ? "; Secure" : ""
   document.cookie = `${TOKEN_COOKIE}=${encodeURIComponent(token)}; Path=/; Max-Age=${MAX_AGE}; SameSite=Lax${secure}`
+}
+
+export function saveSession(token: string, user: User) {
+  if (!isBrowser()) return
+  saveToken(token)
+  window.localStorage.setItem(USER_KEY, JSON.stringify(user))
 }
 
 export function clearSession() {
