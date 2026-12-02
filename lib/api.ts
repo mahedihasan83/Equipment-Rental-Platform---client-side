@@ -1,3 +1,19 @@
+import {
+  normalizeAdminAnalytics,
+  normalizeAuthResponse,
+  normalizeBooking,
+  normalizeBookingList,
+  normalizeCheckout,
+  normalizeEquipment,
+  normalizeEquipmentList,
+  normalizeFavoriteList,
+  normalizeMe,
+  normalizeOwnerAnalytics,
+  normalizePaginatedEquipment,
+  normalizeUserList,
+  normalizeVerify,
+  toEquipmentPayload,
+} from "./adapters"
 import { demoRequest, DemoApiError } from "./demo/api"
 import { getToken } from "./session"
 import type {
@@ -53,6 +69,15 @@ function buildQuery(query?: Record<string, QueryValue>) {
   })
   const serialized = params.toString()
   return serialized ? `?${serialized}` : ""
+}
+
+/** Unwrap the API's `{ success, message, data }` envelope. */
+function unwrap(payload: unknown): unknown {
+  if (payload && typeof payload === "object" && "data" in payload) {
+    const data = (payload as { data: unknown }).data
+    if (data !== undefined && data !== null) return data
+  }
+  return payload
 }
 
 function notifyUnauthorized() {
@@ -139,113 +164,151 @@ function extractMessage(payload: unknown): string {
   return ""
 }
 
+const LIST_LIMIT = 100
+
 export const api = {
   auth: {
     login: (input: LoginInput) =>
-      request<AuthResponse>("/auth/login", {
+      request<unknown>("/auth/login", {
         method: "POST",
         body: input,
         auth: false,
-      }),
+      }).then(normalizeAuthResponse),
     register: (input: RegisterInput) =>
-      request<AuthResponse>("/auth/register", {
+      request<unknown>("/auth/register", {
         method: "POST",
         body: input,
         auth: false,
-      }),
-    me: () => request<{ user: User }>("/auth/me"),
+      }).then(normalizeAuthResponse),
+    me: () => request<unknown>("/auth/me").then(normalizeMe),
     googleUrl: () => GOOGLE_AUTH_URL,
   },
 
   users: {
-    list: () => request<{ data: User[] }>("/users"),
+    list: () =>
+      request<unknown>("/users", { query: { limit: LIST_LIMIT } }).then(
+        (payload) => ({ data: normalizeUserList(unwrap(payload)) }),
+      ),
     updateProfile: (input: ProfileInput) =>
-      request<{ user: User }>("/users/me", { method: "PATCH", body: input }),
+      request<unknown>("/users/profile", {
+        method: "PATCH",
+        body: input,
+      }).then(normalizeMe),
     updateRole: (id: string, role: Role) =>
-      request<{ user: User }>(`/users/${id}/role`, {
+      request<unknown>(`/users/${id}/role`, {
         method: "PATCH",
         body: { role },
-      }),
+      }).then(normalizeMe),
     remove: (id: string) =>
       request<{ success: boolean }>(`/users/${id}`, { method: "DELETE" }),
   },
 
   equipment: {
     list: (query: EquipmentQuery = {}) =>
-      request<Paginated<Equipment>>("/equipment", {
+      request<unknown>("/equipment", {
         query: query as Record<string, QueryValue>,
         auth: false,
-      }),
+      }).then(normalizePaginatedEquipment) as Promise<Paginated<Equipment>>,
     featured: (limit = 6) =>
-      request<{ data: Equipment[] }>("/equipment/featured", {
+      request<unknown>("/equipment/featured", {
         query: { limit },
         auth: false,
-      }),
+      }).then((payload) => ({ data: normalizeEquipmentList(unwrap(payload)) })),
     get: (id: string) =>
-      request<{ data: Equipment }>(`/equipment/${id}`, { auth: false }),
-    mine: () => request<{ data: Equipment[] }>("/equipment/mine"),
+      request<unknown>(`/equipment/${id}`, { auth: false }).then((payload) => ({
+        data: normalizeEquipment(unwrap(payload)),
+      })),
+    mine: () =>
+      request<unknown>("/equipment/owner/my", {
+        query: { limit: LIST_LIMIT },
+      }).then((payload) => ({ data: normalizeEquipmentList(unwrap(payload)) })),
     all: (status?: EquipmentStatus | "all") =>
-      request<{ data: Equipment[] }>("/equipment/admin", {
-        query: { status: status ?? "all" },
-      }),
+      request<unknown>("/equipment/admin/all", {
+        query: { status: status ?? "all", limit: LIST_LIMIT },
+      }).then((payload) => ({ data: normalizeEquipmentList(unwrap(payload)) })),
     create: (input: CreateEquipmentInput) =>
-      request<{ data: Equipment }>("/equipment", {
+      request<unknown>("/equipment", {
         method: "POST",
-        body: input,
-      }),
+        body: toEquipmentPayload(input),
+      }).then((payload) => ({ data: normalizeEquipment(unwrap(payload)) })),
     update: (id: string, input: Partial<CreateEquipmentInput>) =>
-      request<{ data: Equipment }>(`/equipment/${id}`, {
+      request<unknown>(`/equipment/${id}`, {
         method: "PATCH",
-        body: input,
-      }),
+        body: toEquipmentPayload(input),
+      }).then((payload) => ({ data: normalizeEquipment(unwrap(payload)) })),
     remove: (id: string) =>
       request<{ success: boolean }>(`/equipment/${id}`, { method: "DELETE" }),
     setStatus: (id: string, status: EquipmentStatus) =>
-      request<{ data: Equipment }>(`/equipment/${id}/status`, {
+      request<unknown>(`/equipment/${id}/status`, {
         method: "PATCH",
         body: { status },
-      }),
+      }).then((payload) => ({ data: normalizeEquipment(unwrap(payload)) })),
   },
 
   favorites: {
-    list: () => request<{ data: Equipment[] }>("/favorites"),
+    list: () =>
+      request<unknown>("/favorites").then((payload) => ({
+        data: normalizeFavoriteList(unwrap(payload)),
+      })),
     add: (id: string) =>
-      request<{ success: boolean }>(`/favorites/${id}`, { method: "POST" }),
+      request<{ success: boolean }>("/favorites", {
+        method: "POST",
+        body: { equipmentId: id },
+      }),
     remove: (id: string) =>
       request<{ success: boolean }>(`/favorites/${id}`, { method: "DELETE" }),
   },
 
   bookings: {
     create: (input: CreateBookingInput) =>
-      request<{ data: Booking }>("/bookings", {
+      request<unknown>("/bookings", {
         method: "POST",
         body: input,
-      }),
-    my: () => request<{ data: Booking[] }>("/bookings/my"),
-    owner: () => request<{ data: Booking[] }>("/bookings/owner"),
-    all: () => request<{ data: Booking[] }>("/bookings"),
+      }).then((payload) => ({ data: normalizeBooking(unwrap(payload)) })),
+    my: () =>
+      request<unknown>("/bookings/my", {
+        query: { limit: LIST_LIMIT },
+      }).then((payload) => ({ data: normalizeBookingList(unwrap(payload)) })),
+    get: (id: string) =>
+      request<unknown>(`/bookings/${id}`).then((payload) => ({
+        data: normalizeBooking(unwrap(payload)),
+      })),
+    owner: () =>
+      request<unknown>("/bookings/owner", {
+        query: { limit: LIST_LIMIT },
+      }).then((payload) => ({ data: normalizeBookingList(unwrap(payload)) })),
+    all: () =>
+      request<unknown>("/bookings", {
+        query: { limit: LIST_LIMIT },
+      }).then((payload) => ({ data: normalizeBookingList(unwrap(payload)) })),
     setStatus: (id: string, bookingStatus: BookingStatus) =>
-      request<{ data: Booking }>(`/bookings/${id}/status`, {
+      request<unknown>(`/bookings/${id}/status`, {
         method: "PATCH",
-        body: { bookingStatus },
-      }),
+        body: { status: bookingStatus, bookingStatus },
+      }).then((payload) => ({ data: normalizeBooking(unwrap(payload)) })),
   },
 
   payments: {
     checkout: (bookingId: string) =>
-      request<{ url: string }>("/payments/create-checkout-session", {
+      request<unknown>("/payments/create-checkout-session", {
         method: "POST",
         body: { bookingId },
-      }),
+      }).then(normalizeCheckout),
     verify: (bookingId: string, sessionId: string) =>
-      request<{ data: Booking }>("/payments/verify", {
+      request<unknown>("/payments/verify", {
         query: { booking_id: bookingId, session_id: sessionId },
-      }),
+      }).then(normalizeVerify),
   },
 
   analytics: {
-    admin: () => request<AdminAnalytics>("/analytics/admin"),
-    owner: () => request<OwnerAnalytics>("/analytics/owner"),
+    admin: () =>
+      request<unknown>("/analytics/admin").then(
+        normalizeAdminAnalytics,
+      ) as Promise<AdminAnalytics>,
+    owner: () =>
+      request<unknown>("/analytics/owner").then(
+        normalizeOwnerAnalytics,
+      ) as Promise<OwnerAnalytics>,
   },
 }
 
