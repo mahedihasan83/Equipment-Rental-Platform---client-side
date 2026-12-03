@@ -5,6 +5,7 @@ import { CalendarCheck, CircleDollarSign, Clock3, Truck } from "lucide-react"
 import { toast } from "sonner"
 
 import { BookingsTable } from "@/components/dashboard/bookings-table"
+import { AccessDenied } from "@/components/dashboard/access-denied"
 import { ConfirmDialog } from "@/components/dashboard/confirm-dialog"
 import {
   DashboardCard,
@@ -15,6 +16,7 @@ import { EmptyState } from "@/components/empty-state"
 import { ActionLink } from "@/components/ui/action"
 import { Skeleton } from "@/components/ui/skeleton"
 import { api, ApiError } from "@/lib/api"
+import { useRequireAuth } from "@/lib/auth-provider"
 import { formatCurrency } from "@/lib/format"
 import type { Booking } from "@/lib/types"
 import { cn } from "@/lib/utils"
@@ -30,6 +32,7 @@ const tabs = [
 type Tab = (typeof tabs)[number]["value"]
 
 export default function RentalsPage() {
+  const { authorized, status } = useRequireAuth(["customer"])
   const [bookings, setBookings] = React.useState<Booking[]>([])
   const [loading, setLoading] = React.useState(true)
   const [tab, setTab] = React.useState<Tab>("all")
@@ -37,6 +40,7 @@ export default function RentalsPage() {
   const [busy, setBusy] = React.useState(false)
 
   React.useEffect(() => {
+    if (!authorized) return
     let cancelled = false
     api.bookings
       .my()
@@ -52,7 +56,10 @@ export default function RentalsPage() {
     return () => {
       cancelled = true
     }
-  }, [])
+  }, [authorized])
+
+  if (status === "loading") return <Skeleton className="h-96 rounded-2xl" />
+  if (!authorized) return <AccessDenied role="customer" />
 
   async function cancelBooking() {
     if (!cancelling) return

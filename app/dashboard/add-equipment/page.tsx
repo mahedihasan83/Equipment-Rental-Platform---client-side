@@ -4,12 +4,19 @@ import { useRouter } from "next/navigation"
 import { CheckCircle2, Info } from "lucide-react"
 import { toast } from "sonner"
 
+import { AccessDenied } from "@/components/dashboard/access-denied"
 import { EquipmentForm } from "@/components/dashboard/equipment-form"
 import { DashboardCard, PageHeader } from "@/components/dashboard/page-header"
+import { Skeleton } from "@/components/ui/skeleton"
 import { api, ApiError } from "@/lib/api"
+import { useRequireAuth } from "@/lib/auth-provider"
 
 export default function AddEquipmentPage() {
   const router = useRouter()
+  const { authorized, status } = useRequireAuth(["owner"])
+
+  if (status === "loading") return <Skeleton className="h-96 rounded-2xl" />
+  if (!authorized) return <AccessDenied role="owner" />
 
   return (
     <div className="space-y-6">
