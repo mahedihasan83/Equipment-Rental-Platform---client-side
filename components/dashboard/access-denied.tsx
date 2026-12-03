@@ -1,6 +1,5 @@
 import { ShieldAlert } from "lucide-react"
 
-import { PageLoader } from "@/components/ui/spinner"
 import { ActionLink } from "@/components/ui/action"
 
 export function AccessDenied({ role }: { role: string }) {

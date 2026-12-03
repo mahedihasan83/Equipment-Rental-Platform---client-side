@@ -63,17 +63,16 @@ export interface Equipment {
   updatedAt?: string
 }
 
-export interface BookingEquipment
-  extends Pick<
-    Equipment,
-    | "_id"
-    | "name"
-    | "image"
-    | "category"
-    | "price"
-    | "rentalType"
-    | "location"
-  > {}
+export type BookingEquipment = Pick<
+  Equipment,
+  | "_id"
+  | "name"
+  | "image"
+  | "category"
+  | "price"
+  | "rentalType"
+  | "location"
+>
 
 export interface Booking {
   _id: string

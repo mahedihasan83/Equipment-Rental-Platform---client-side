@@ -9,7 +9,7 @@ import { toast } from "sonner"
 import { GoogleButton } from "@/components/auth/google-button"
 import { ActionButton } from "@/components/ui/action"
 import { Spinner } from "@/components/ui/spinner"
-import { api, DEMO_MODE, GOOGLE_AUTH_URL } from "@/lib/api"
+import { DEMO_MODE, GOOGLE_AUTH_URL } from "@/lib/api"
 import { useAuth } from "@/lib/auth-provider"
 import { SITE } from "@/lib/constants"
 

@@ -36,14 +36,6 @@ type Filters = {
   availability: string
 }
 
-const emptyFilters: Filters = {
-  category: "",
-  rentalType: "",
-  minPrice: "",
-  maxPrice: "",
-  availability: "",
-}
-
 export function EquipmentBrowser() {
   const router = useRouter()
   const searchParams = useSearchParams()

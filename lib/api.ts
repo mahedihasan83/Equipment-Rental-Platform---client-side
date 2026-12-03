@@ -18,8 +18,6 @@ import { demoRequest, DemoApiError } from "./demo/api"
 import { getToken } from "./session"
 import type {
   AdminAnalytics,
-  AuthResponse,
-  Booking,
   BookingStatus,
   CreateBookingInput,
   CreateEquipmentInput,
@@ -32,7 +30,6 @@ import type {
   ProfileInput,
   RegisterInput,
   Role,
-  User,
 } from "./types"
 
 export class ApiError extends Error {

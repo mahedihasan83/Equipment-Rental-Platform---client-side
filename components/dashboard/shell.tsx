@@ -156,13 +156,13 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
           <p className="mt-1 text-[0.66rem] leading-relaxed text-muted-foreground">
             Every dashboard request carries your access token.
           </p>
-          <a
+          <Link
             href="/equipment"
             className="mt-3 inline-flex items-center gap-1 text-[0.68rem] font-semibold text-primary hover:underline"
           >
             Rent something
             <ArrowUpRight className="size-3" />
-          </a>
+          </Link>
         </div>
       </aside>
 
