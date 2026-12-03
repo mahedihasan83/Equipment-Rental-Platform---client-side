@@ -2,7 +2,7 @@
 
 import * as React from "react"
 import Link from "next/link"
-import { useRouter } from "next/navigation"
+import { useRouter, useSearchParams } from "next/navigation"
 import {
   ArrowRight,
   Check,
@@ -10,7 +10,9 @@ import {
   EyeOff,
   ImageIcon,
   KeyRound,
+  Loader2,
   Mail,
+  Upload,
   User,
 } from "lucide-react"
 import { toast } from "sonner"
@@ -22,6 +24,7 @@ import { Spinner } from "@/components/ui/spinner"
 import { GOOGLE_AUTH_URL } from "@/lib/api"
 import { useAuth } from "@/lib/auth-provider"
 import { SITE } from "@/lib/constants"
+import { uploadToImgbb } from "@/lib/imgbb"
 import type { Role } from "@/lib/types"
 import { passwordChecks, validateEmail } from "@/lib/validation"
 import { cn } from "@/lib/utils"
@@ -33,18 +36,41 @@ const roles: { value: Extract<Role, "customer" | "owner">; label: string; hint: 
 
 export function RegisterForm() {
   const router = useRouter()
+  const searchParams = useSearchParams()
   const { register } = useAuth()
 
   const [name, setName] = React.useState("")
   const [email, setEmail] = React.useState("")
   const [photoURL, setPhotoURL] = React.useState("")
   const [password, setPassword] = React.useState("")
-  const [role, setRole] = React.useState<"customer" | "owner">("customer")
+  const [role, setRole] = React.useState<"customer" | "owner">(
+    searchParams.get("role") === "owner" ? "owner" : "customer",
+  )
   const [showPassword, setShowPassword] = React.useState(false)
   const [loading, setLoading] = React.useState(false)
+  const [uploading, setUploading] = React.useState(false)
+  const fileRef = React.useRef<HTMLInputElement>(null)
 
   const checks = passwordChecks(password)
   const passwordValid = checks.every((check) => check.met)
+
+  async function handleUpload(event: React.ChangeEvent<HTMLInputElement>) {
+    const file = event.target.files?.[0]
+    event.target.value = ""
+    if (!file) return
+    setUploading(true)
+    try {
+      const url = await uploadToImgbb(file)
+      setPhotoURL(url)
+      toast.success("Photo uploaded", {
+        description: "The imgbb link was added to your profile.",
+      })
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Upload failed")
+    } finally {
+      setUploading(false)
+    }
+  }
 
   async function handleSubmit(event: React.FormEvent) {
     event.preventDefault()
@@ -172,7 +198,7 @@ export function RegisterForm() {
 
         <div>
           <label htmlFor="photo" className="field-label">
-            Photo URL <span className="font-normal text-muted-foreground">(optional)</span>
+            Photo <span className="font-normal text-muted-foreground">(optional)</span>
           </label>
           <div className="flex items-center gap-2">
             <Avatar
@@ -186,11 +212,42 @@ export function RegisterForm() {
                 id="photo"
                 value={photoURL}
                 onChange={(event) => setPhotoURL(event.target.value)}
-                placeholder="https://… or upload to imgbb"
-                className="input-base pl-10"
+                placeholder="https://… direct image link"
+                className="input-base pr-11 pl-10"
               />
+              <button
+                type="button"
+                onClick={() => fileRef.current?.click()}
+                disabled={uploading}
+                aria-label="Upload a profile photo"
+                className="absolute top-1/2 right-2 grid size-7 -translate-y-1/2 place-items-center rounded-lg text-muted-foreground transition hover:bg-muted hover:text-foreground disabled:opacity-50"
+              >
+                {uploading ? (
+                  <Loader2 className="size-4 animate-spin" />
+                ) : (
+                  <Upload className="size-4" />
+                )}
+              </button>
             </div>
           </div>
+          <p className="mt-1 text-[0.62rem] text-muted-foreground">
+            Paste a direct image link or{" "}
+            <button
+              type="button"
+              onClick={() => fileRef.current?.click()}
+              disabled={uploading}
+              className="font-semibold text-primary hover:underline disabled:opacity-50"
+            >
+              {uploading ? "Uploading…" : "upload to imgbb"}
+            </button>
+          </p>
+          <input
+            ref={fileRef}
+            type="file"
+            accept="image/*"
+            className="hidden"
+            onChange={handleUpload}
+          />
         </div>
 
         <div>

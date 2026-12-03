@@ -1,4 +1,7 @@
+import { Suspense } from "react"
+
 import { RegisterForm } from "@/components/auth/register-form"
+import { PageLoader } from "@/components/ui/spinner"
 
 export const metadata = {
   title: "Create account",
@@ -7,5 +10,9 @@ export const metadata = {
 }
 
 export default function RegisterPage() {
-  return <RegisterForm />
+  return (
+    <Suspense fallback={<PageLoader label="Preparing registration" />}>
+      <RegisterForm />
+    </Suspense>
+  )
 }
