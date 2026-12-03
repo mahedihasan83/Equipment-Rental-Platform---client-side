@@ -90,13 +90,14 @@ one-tap buttons that fill the form for you.
 ### Customer dashboard
 - **My Rentals** — table with equipment, rental dates, booking date, total, payment status and
   booking status, plus filters and "Pay now" for unpaid bookings.
-- **Favorites** — saved equipment persisted in MongoDB, with view and remove actions.
+- **Favorites** — table of saved equipment persisted in MongoDB, with view-details and remove actions.
 - **Profile** — update name, photo, phone, address and password.
 
 ### Owner dashboard
 - **Add Equipment** — full listing form (name, description, category, location, price, rental type,
-  quantity, condition, brand, model, image URL/upload, terms); new listings start as `pending`.
-- **My Equipment** — cards/table with status, stock, edit, delete and preview.
+  quantity, condition, brand, model, image URL or **imgbb upload**, terms); new listings start as
+  `pending`.
+- **My Equipment** — table with status, stock, update, delete and view-details actions.
 - **My Equipment Rental** — customer info, equipment, duration, quantity, amount, payment and booking
   status, with confirm / ongoing / complete / cancel actions.
 - **Analytics** — listings, approved/pending stock, active and completed rentals, earnings, monthly
@@ -140,12 +141,15 @@ one-tap buttons that fill the form for you.
 | `/payment/success` | Signed in | Verifies the Stripe session |
 | `/payment/cancel` | Signed in | Retry payment or return to rentals |
 | `/dashboard` | Any role | Role-specific analytics overview |
-| `/dashboard/rentals`, `/dashboard/favorites` | Customer | My rentals / favorites |
+| `/dashboard/rentals`, `/dashboard/favorites` | Customer | Non-customers see the access-denied screen |
 | `/dashboard/profile` | Any role | Profile editor |
 | `/dashboard/add-equipment`, `/dashboard/my-equipment`, `/dashboard/owner-rentals` | Owner | Owner workspace |
 | `/dashboard/users`, `/dashboard/equipment`, `/dashboard/all-rentals` | Admin | Administration |
 
-The Express API enforces the same rules, so hiding UI is never the only protection.
+Access is enforced three times: the edge proxy checks that a JWT cookie exists, each dashboard page
+calls `useRequireAuth([role])` and renders `AccessDenied` for the wrong role, and the Express API
+re-verifies the token with `verifyToken` / `verifyRenter` / `verifyOwner` / `verifyAdmin`. Hiding UI is
+never the only protection.
 
 ---
 
@@ -310,9 +314,11 @@ layer in `lib/demo/`, so the UI can be previewed without a backend.
 | Booking modal + server-side total & availability | `components/equipment/booking-modal.tsx`, server `POST /api/bookings` |
 | Stripe checkout → success → paid booking + payment record | `components/checkout/*`, `app/(site)/payment/success` |
 | All Equipment 3-column grid, search, filters, sort, pagination | `components/equipment/equipment-browser.tsx` |
-| Customer dashboard (rentals, favorites, profile) | `app/dashboard/{rentals,favorites,profile}` |
+| Customer dashboard (rentals, favorites, profile) | `app/dashboard/{rentals,favorites,profile}` — all tables |
 | Owner dashboard (add, my equipment, rentals, profile) | `app/dashboard/{add-equipment,my-equipment,owner-rentals,profile}` |
 | Admin dashboard (users, equipment, rentals, profile) | `app/dashboard/{users,equipment,all-rentals,profile}` |
+| imgbb image uploads (photo + equipment image) | `lib/imgbb.ts`, register & equipment forms |
+| Per-role route guards (`useRequireAuth`) | every customer/owner/admin dashboard page |
 | Loading / error / not-found pages | `app/loading.tsx`, `app/error.tsx`, `app/not-found.tsx` |
 | JWT + RBAC + reload-safe private routes | `lib/session.ts`, `lib/auth-provider.tsx`, `proxy.ts` |
 | Env-secured config keys | `.env.example`, `.env.local` |
