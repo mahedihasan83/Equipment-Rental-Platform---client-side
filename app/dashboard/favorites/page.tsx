@@ -1,24 +1,40 @@
 "use client"
 
 import * as React from "react"
+import Image from "next/image"
 import Link from "next/link"
-import { Heart, MapPin, Star, Trash2 } from "lucide-react"
+import { ExternalLink, Heart, Trash2 } from "lucide-react"
 import { toast } from "sonner"
 
+import {
+  DashboardCard,
+  PageHeader,
+} from "@/components/dashboard/page-header"
+import { AccessDenied } from "@/components/dashboard/access-denied"
 import { EmptyState } from "@/components/empty-state"
-import { PageHeader } from "@/components/dashboard/page-header"
-import { Avatar } from "@/components/ui/avatar"
 import { Skeleton } from "@/components/ui/skeleton"
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table"
 import { api, ApiError } from "@/lib/api"
+import { useRequireAuth } from "@/lib/auth-provider"
 import { formatCurrency, rentalUnit } from "@/lib/format"
 import type { Equipment } from "@/lib/types"
+import { cn } from "@/lib/utils"
 
 export default function FavoritesPage() {
+  const { authorized, status } = useRequireAuth(["customer"])
   const [items, setItems] = React.useState<Equipment[]>([])
   const [loading, setLoading] = React.useState(true)
   const [busyId, setBusyId] = React.useState<string | null>(null)
 
   React.useEffect(() => {
+    if (!authorized) return
     let cancelled = false
     api.favorites
       .list()
@@ -34,7 +50,10 @@ export default function FavoritesPage() {
     return () => {
       cancelled = true
     }
-  }, [])
+  }, [authorized])
+
+  if (status === "loading") return <Skeleton className="h-96 rounded-2xl" />
+  if (!authorized) return <AccessDenied role="customer" />
 
   async function remove(equipment: Equipment) {
     setBusyId(equipment._id)
@@ -57,89 +76,121 @@ export default function FavoritesPage() {
         description="Saved listings stay here across devices. Availability and pricing update in real time."
       />
 
-      {loading ? (
-        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-          {Array.from({ length: 3 }).map((_, index) => (
-            <Skeleton key={index} className="h-72 rounded-2xl" />
-          ))}
-        </div>
-      ) : items.length === 0 ? (
-        <EmptyState
-          icon={Heart}
-          title="No favorites yet"
-          description="Tap the heart on any listing to save it for later."
-          action={{ label: "Browse equipment", href: "/equipment" }}
-        />
-      ) : (
-        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-          {items.map((item) => (
-            <article
-              key={item._id}
-              className="flex flex-col overflow-hidden rounded-2xl border border-border bg-card"
-            >
-              <Link
-                href={`/equipment/${item._id}`}
-                className="group relative block aspect-[4/3] overflow-hidden bg-muted"
-              >
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src={item.image || "/equipment-placeholder.svg"}
-                  alt={item.name}
-                  className="size-full object-cover transition duration-500 group-hover:scale-105"
-                />
-                <span className="absolute top-3 left-3 rounded-full bg-background/90 px-2.5 py-1 font-mono text-[0.55rem] tracking-[0.1em] uppercase backdrop-blur">
-                  {item.category.replace(" Equipment", "")}
-                </span>
-                <span className="absolute right-3 bottom-3 flex items-center gap-1 rounded-full bg-background/90 px-2 py-1 text-[0.62rem] font-semibold backdrop-blur">
-                  <Star className="size-3 fill-signal text-signal" />
-                  {(item.rating ?? 4.8).toFixed(1)}
-                </span>
-              </Link>
-              <div className="flex flex-1 flex-col p-4">
-                <div className="flex items-center gap-1.5 text-[0.66rem] text-muted-foreground">
-                  <MapPin className="size-3" />
-                  {item.location}
-                </div>
-                <Link
-                  href={`/equipment/${item._id}`}
-                  className="mt-1.5 line-clamp-2 font-display text-[1rem] leading-snug font-semibold hover:underline"
-                >
-                  {item.name}
-                </Link>
-                <div className="mt-auto flex items-end justify-between pt-4">
-                  <div>
-                    <p className="font-display text-lg font-semibold">
+      <DashboardCard
+        title="Saved equipment"
+        description="View details or remove a listing from your favorites."
+        className="min-w-0"
+      >
+        {loading ? (
+          <div className="space-y-2">
+            {Array.from({ length: 4 }).map((_, index) => (
+              <Skeleton key={index} className="h-14 rounded-xl" />
+            ))}
+          </div>
+        ) : items.length === 0 ? (
+          <EmptyState
+            icon={Heart}
+            title="No favorites yet"
+            description="Tap the heart on any listing to save it for later."
+            action={{ label: "Browse equipment", href: "/equipment" }}
+          />
+        ) : (
+          <div className="-mx-4 -mb-4 sm:-mx-5 sm:-mb-5">
+            <Table>
+              <TableHeader>
+                <TableRow className="hover:bg-transparent">
+                  <TableHead className="min-w-[15rem]">Equipment</TableHead>
+                  <TableHead>Category</TableHead>
+                  <TableHead>Price</TableHead>
+                  <TableHead>Location</TableHead>
+                  <TableHead>Availability</TableHead>
+                  <TableHead className="text-right">Actions</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {items.map((item) => (
+                  <TableRow key={item._id}>
+                    <TableCell>
+                      <Link
+                        href={`/equipment/${item._id}`}
+                        className="group flex items-center gap-3"
+                      >
+                        <span className="relative size-11 shrink-0 overflow-hidden rounded-lg bg-muted">
+                          <Image
+                            src={item.image || "/equipment-placeholder.svg"}
+                            alt={item.name}
+                            fill
+                            sizes="44px"
+                            className="object-cover"
+                          />
+                        </span>
+                        <span className="min-w-0">
+                          <span className="flex items-center gap-1 text-[0.8rem] font-semibold group-hover:underline">
+                            <span className="max-w-52 truncate">{item.name}</span>
+                            <ExternalLink className="size-3 shrink-0 text-muted-foreground" />
+                          </span>
+                          <span className="block text-[0.62rem] text-muted-foreground">
+                            {item.owner.name}
+                          </span>
+                        </span>
+                      </Link>
+                    </TableCell>
+                    <TableCell className="text-[0.72rem]">
+                      {item.category}
+                    </TableCell>
+                    <TableCell className="text-[0.76rem] whitespace-nowrap">
                       {formatCurrency(item.price)}
-                      <span className="ml-1 font-sans text-[0.62rem] font-normal text-muted-foreground">
+                      <span className="text-[0.6rem] text-muted-foreground">
                         /{rentalUnit(item.rentalType)}
                       </span>
-                    </p>
-                    <div className="mt-1 flex items-center gap-1.5">
-                      <Avatar
-                        name={item.owner.name}
-                        src={item.owner.photoURL}
-                        className="size-5 text-[0.5rem]"
-                      />
-                      <span className="text-[0.62rem] text-muted-foreground">
-                        {item.owner.name}
+                    </TableCell>
+                    <TableCell className="text-[0.72rem]">
+                      {item.location}
+                    </TableCell>
+                    <TableCell>
+                      <span
+                        className={cn(
+                          "inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[0.68rem] font-semibold ring-1 ring-inset whitespace-nowrap",
+                          item.availableQuantity > 0
+                            ? "bg-emerald-600/10 text-emerald-700 ring-emerald-600/20 dark:text-emerald-300"
+                            : "bg-amber-500/12 text-amber-700 ring-amber-600/20 dark:text-amber-300",
+                        )}
+                      >
+                        <span
+                          className="size-1.5 rounded-full bg-current"
+                          aria-hidden="true"
+                        />
+                        {item.availableQuantity > 0
+                          ? `${item.availableQuantity}/${item.quantity} available`
+                          : "Fully booked"}
                       </span>
-                    </div>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => remove(item)}
-                    disabled={busyId === item._id}
-                    aria-label={`Remove ${item.name} from favorites`}
-                    className="grid size-9 place-items-center rounded-full border border-border text-rose-600 transition hover:border-rose-500/30 hover:bg-rose-500/10 disabled:opacity-50"
-                  >
-                    <Trash2 className="size-4" />
-                  </button>
-                </div>
-              </div>
-            </article>
-          ))}
-        </div>
-      )}
+                    </TableCell>
+                    <TableCell className="text-right">
+                      <div className="flex items-center justify-end gap-1">
+                        <Link
+                          href={`/equipment/${item._id}`}
+                          className="rounded-full px-3 py-2 text-[0.7rem] font-semibold text-primary hover:underline"
+                        >
+                          View details
+                        </Link>
+                        <button
+                          type="button"
+                          onClick={() => remove(item)}
+                          disabled={busyId === item._id}
+                          aria-label={`Remove ${item.name} from favorites`}
+                          className="grid size-8 place-items-center rounded-full text-muted-foreground transition hover:bg-rose-500/10 hover:text-rose-600 disabled:opacity-50"
+                        >
+                          <Trash2 className="size-3.5" />
+                        </button>
+                      </div>
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </div>
+        )}
+      </DashboardCard>
     </div>
   )
 }
