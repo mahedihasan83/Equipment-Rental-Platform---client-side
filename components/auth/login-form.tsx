@@ -3,7 +3,7 @@
 import * as React from "react"
 import Link from "next/link"
 import { useRouter, useSearchParams } from "next/navigation"
-import { ArrowRight, Copy, Eye, EyeOff, KeyRound, Mail } from "lucide-react"
+import { ArrowRight, Eye, EyeOff, KeyRound, Mail } from "lucide-react"
 import { toast } from "sonner"
 
 import { GoogleButton } from "@/components/auth/google-button"
@@ -71,19 +71,6 @@ export function LoginForm() {
       return
     }
     window.location.href = `${GOOGLE_AUTH_URL}?redirect=${encodeURIComponent(`${SITE.url}/auth/callback`)}`
-  }
-
-  async function copyCredentials(account: (typeof demoAccounts)[number]) {
-    try {
-      await navigator.clipboard.writeText(
-        `${account.email}\n${account.password}`,
-      )
-      toast.success(`${account.label} credentials copied`, {
-        description: "Paste them into the form, then press sign in.",
-      })
-    } catch {
-      toast.error("Could not copy — select the text manually")
-    }
   }
 
   return (
@@ -181,35 +168,19 @@ export function LoginForm() {
         </p>
         <p className="mt-1.5 text-[0.72rem] text-muted-foreground">
           {DEMO_MODE
-            ? "The client is running with seeded demo data. Copy an account below into the form, then press sign in."
-            : "Seeded by the Express API (SEED_DEMO_DATA=true). Copy an account below into the form, then press sign in."}
+            ? "The client is running with seeded demo data. The credentials stay hidden — take them from the README and type them in."
+            : "Seeded by the Express API (SEED_DEMO_DATA=true). The credentials stay hidden — take them from the README and type them in."}
         </p>
-        <ul className="mt-3 space-y-2">
+        <div className="mt-3 flex flex-wrap gap-2">
           {demoAccounts.map((account) => (
-            <li
+            <span
               key={account.email}
-              className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-lg border border-border/70 bg-background/60 px-3 py-2"
+              className="rounded-full border border-border bg-muted/40 px-3 py-1.5 text-[0.7rem] font-semibold text-muted-foreground"
             >
-              <span className="w-16 text-[0.7rem] font-semibold">
-                {account.label}
-              </span>
-              <span className="font-mono text-[0.68rem] text-muted-foreground">
-                {account.email}
-              </span>
-              <span className="font-mono text-[0.68rem] text-muted-foreground">
-                {account.password}
-              </span>
-              <button
-                type="button"
-                onClick={() => copyCredentials(account)}
-                className="ml-auto inline-flex items-center gap-1 rounded-md border border-border px-2 py-1 text-[0.64rem] font-semibold transition hover:border-primary/40 hover:bg-muted"
-              >
-                <Copy className="size-3" />
-                Copy
-              </button>
-            </li>
+              {account.label}
+            </span>
           ))}
-        </ul>
+        </div>
       </div>
 
       {!DEMO_MODE && (
