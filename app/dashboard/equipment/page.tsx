@@ -3,11 +3,12 @@
 import * as React from "react"
 import Image from "next/image"
 import Link from "next/link"
-import { Check, ExternalLink, Package, Search, ShieldCheck, Trash2, X } from "lucide-react"
+import { Check, ExternalLink, Package, Pencil, Search, ShieldCheck, Trash2, X } from "lucide-react"
 import { toast } from "sonner"
 
 import { AccessDenied } from "@/components/dashboard/access-denied"
 import { ConfirmDialog } from "@/components/dashboard/confirm-dialog"
+import { EquipmentForm } from "@/components/dashboard/equipment-form"
 import {
   DashboardCard,
   PageHeader,
@@ -16,6 +17,13 @@ import {
 import { EmptyState } from "@/components/empty-state"
 import { StatusBadge } from "@/components/status-badge"
 import { Avatar } from "@/components/ui/avatar"
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog"
 import { Skeleton } from "@/components/ui/skeleton"
 import {
   Table,
@@ -28,7 +36,7 @@ import {
 import { api, ApiError } from "@/lib/api"
 import { useRequireAuth } from "@/lib/auth-provider"
 import { formatCurrency, rentalUnit } from "@/lib/format"
-import type { Equipment, EquipmentStatus } from "@/lib/types"
+import type { CreateEquipmentInput, Equipment, EquipmentStatus } from "@/lib/types"
 import { cn } from "@/lib/utils"
 
 const tabs: { value: EquipmentStatus | "all"; label: string }[] = [
@@ -46,6 +54,7 @@ export default function AdminEquipmentPage() {
   const [search, setSearch] = React.useState("")
   const [busyId, setBusyId] = React.useState<string | null>(null)
   const [deleting, setDeleting] = React.useState<Equipment | null>(null)
+  const [editing, setEditing] = React.useState<Equipment | null>(null)
   const [deleteBusy, setDeleteBusy] = React.useState(false)
 
   React.useEffect(() => {
@@ -97,6 +106,20 @@ export default function AdminEquipmentPage() {
       toast.error(error instanceof ApiError ? error.message : "Could not remove listing")
     } finally {
       setDeleteBusy(false)
+    }
+  }
+
+  async function handleUpdate(input: CreateEquipmentInput) {
+    if (!editing) return
+    try {
+      const { data } = await api.equipment.update(editing._id, input)
+      setItems((current) =>
+        current.map((item) => (item._id === data._id ? data : item)),
+      )
+      setEditing(null)
+      toast.success("Listing updated")
+    } catch (error) {
+      toast.error(error instanceof ApiError ? error.message : "Could not update listing")
     }
   }
 
@@ -269,6 +292,15 @@ export default function AdminEquipmentPage() {
                         )}
                         <button
                           type="button"
+                          onClick={() => setEditing(item)}
+                          aria-label={`Update ${item.name}`}
+                          disabled={busyId === item._id}
+                          className="grid size-8 place-items-center rounded-full text-muted-foreground transition hover:bg-primary/10 hover:text-primary disabled:opacity-50"
+                        >
+                          <Pencil className="size-3.5" />
+                        </button>
+                        <button
+                          type="button"
                           onClick={() => setDeleting(item)}
                           aria-label={`Delete ${item.name}`}
                           className="grid size-8 place-items-center rounded-full text-muted-foreground transition hover:bg-destructive/10 hover:text-destructive"
@@ -297,6 +329,28 @@ export default function AdminEquipmentPage() {
           />
         )}
       </DashboardCard>
+
+      <Dialog open={Boolean(editing)} onOpenChange={(open) => !open && setEditing(null)}>
+        <DialogContent className="max-h-[92vh] overflow-y-auto sm:max-w-2xl">
+          <DialogHeader>
+            <DialogTitle className="font-display text-xl font-semibold">
+              Update listing
+            </DialogTitle>
+            <DialogDescription>
+              Correct the details of this listing. Material changes keep the
+              current approval status.
+            </DialogDescription>
+          </DialogHeader>
+          {editing && (
+            <EquipmentForm
+              initial={editing}
+              submitLabel="Save changes"
+              onSubmit={handleUpdate}
+              onCancel={() => setEditing(null)}
+            />
+          )}
+        </DialogContent>
+      </Dialog>
 
       <ConfirmDialog
         open={Boolean(deleting)}
