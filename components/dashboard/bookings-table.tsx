@@ -51,15 +51,43 @@ export function BookingsTable({
       : []
   }
 
+  function personCell(person: Booking["customer"]) {
+    return (
+      <div className="flex items-center gap-2">
+        <Avatar
+          name={person.name}
+          src={person.photoURL}
+          className="size-7 text-[0.55rem]"
+        />
+        <div className="min-w-0">
+          <p className="max-w-36 truncate text-[0.75rem] font-medium">
+            {person.name}
+          </p>
+          <p className="max-w-36 truncate text-[0.62rem] text-muted-foreground">
+            {person.email}
+          </p>
+        </div>
+      </div>
+    )
+  }
+
   return (
     <Table>
       <TableHeader>
         <TableRow className="hover:bg-transparent">
           <TableHead className="min-w-[15rem]">Equipment</TableHead>
-          <TableHead className="min-w-[10rem]">
-            {perspective === "owner" ? "Customer" : "Owner"}
-          </TableHead>
+          {perspective === "admin" ? (
+            <>
+              <TableHead className="min-w-[9.5rem]">Customer</TableHead>
+              <TableHead className="min-w-[9.5rem]">Owner</TableHead>
+            </>
+          ) : (
+            <TableHead className="min-w-[10rem]">
+              {perspective === "owner" ? "Customer" : "Owner"}
+            </TableHead>
+          )}
           <TableHead className="min-w-[11rem]">Rental window</TableHead>
+          {perspective === "customer" && <TableHead>Booked</TableHead>}
           <TableHead>Total</TableHead>
           <TableHead>Payment</TableHead>
           <TableHead>Status</TableHead>
@@ -68,8 +96,6 @@ export function BookingsTable({
       </TableHeader>
       <TableBody>
         {bookings.map((booking) => {
-          const person =
-            perspective === "owner" ? booking.customer : booking.owner
           const options = optionsFor(booking)
           const canChange = Boolean(onStatusChange) && options.length > 1
 
@@ -103,22 +129,17 @@ export function BookingsTable({
                 </Link>
               </TableCell>
               <TableCell>
-                <div className="flex items-center gap-2">
-                  <Avatar
-                    name={person.name}
-                    src={person.photoURL}
-                    className="size-7 text-[0.55rem]"
-                  />
-                  <div className="min-w-0">
-                    <p className="max-w-36 truncate text-[0.75rem] font-medium">
-                      {person.name}
-                    </p>
-                    <p className="max-w-36 truncate text-[0.62rem] text-muted-foreground">
-                      {person.email}
-                    </p>
-                  </div>
-                </div>
+                {perspective === "admin"
+                  ? personCell(booking.customer)
+                  : personCell(
+                      perspective === "owner"
+                        ? booking.customer
+                        : booking.owner,
+                    )}
               </TableCell>
+              {perspective === "admin" && (
+                <TableCell>{personCell(booking.owner)}</TableCell>
+              )}
               <TableCell>
                 <div className="flex items-center gap-1.5 text-[0.72rem]">
                   <CalendarDays className="size-3.5 shrink-0 text-muted-foreground" />
@@ -133,6 +154,11 @@ export function BookingsTable({
                   {booking.units} period{booking.units > 1 ? "s" : ""}
                 </p>
               </TableCell>
+              {perspective === "customer" && (
+                <TableCell className="text-[0.72rem] whitespace-nowrap text-muted-foreground">
+                  {formatDate(booking.createdAt)}
+                </TableCell>
+              )}
               <TableCell className="text-[0.8rem] font-semibold whitespace-nowrap">
                 {formatCurrency(booking.totalAmount, 2)}
               </TableCell>
