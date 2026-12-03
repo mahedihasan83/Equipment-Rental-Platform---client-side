@@ -86,11 +86,20 @@ export function BookingsTable({
               {perspective === "owner" ? "Customer" : "Owner"}
             </TableHead>
           )}
-          <TableHead className="min-w-[11rem]">Rental window</TableHead>
-          {perspective === "customer" && <TableHead>Booked</TableHead>}
-          <TableHead>Total</TableHead>
-          <TableHead>Payment</TableHead>
-          <TableHead>Status</TableHead>
+          {perspective === "customer" ? (
+            <>
+              <TableHead>Start date</TableHead>
+              <TableHead>End date</TableHead>
+            </>
+          ) : (
+            <TableHead className="min-w-[11rem]">Rental duration</TableHead>
+          )}
+          {perspective === "customer" && <TableHead>Booking date</TableHead>}
+          <TableHead>
+            {perspective === "customer" ? "Total amount" : "Booking amount"}
+          </TableHead>
+          <TableHead>Payment status</TableHead>
+          <TableHead>Booking status</TableHead>
           <TableHead className="text-right">Action</TableHead>
         </TableRow>
       </TableHeader>
@@ -140,20 +149,35 @@ export function BookingsTable({
               {perspective === "admin" && (
                 <TableCell>{personCell(booking.owner)}</TableCell>
               )}
-              <TableCell>
-                <div className="flex items-center gap-1.5 text-[0.72rem]">
-                  <CalendarDays className="size-3.5 shrink-0 text-muted-foreground" />
-                  <span>
+              {perspective === "customer" ? (
+                <>
+                  <TableCell className="text-[0.75rem] whitespace-nowrap">
                     {formatDate(booking.startDate)}
-                    <span className="mx-1 text-muted-foreground">→</span>
+                  </TableCell>
+                  <TableCell className="text-[0.75rem] whitespace-nowrap">
                     {formatDate(booking.endDate)}
-                  </span>
-                </div>
-                <p className="mt-0.5 pl-5 text-[0.6rem] text-muted-foreground">
-                  {booking.quantity} unit{booking.quantity > 1 ? "s" : ""} ·{" "}
-                  {booking.units} period{booking.units > 1 ? "s" : ""}
-                </p>
-              </TableCell>
+                    <span className="mt-0.5 block text-[0.6rem] text-muted-foreground">
+                      {booking.quantity} unit{booking.quantity > 1 ? "s" : ""} ·{" "}
+                      {booking.units} period{booking.units > 1 ? "s" : ""}
+                    </span>
+                  </TableCell>
+                </>
+              ) : (
+                <TableCell>
+                  <div className="flex items-center gap-1.5 text-[0.72rem]">
+                    <CalendarDays className="size-3.5 shrink-0 text-muted-foreground" />
+                    <span>
+                      {formatDate(booking.startDate)}
+                      <span className="mx-1 text-muted-foreground">→</span>
+                      {formatDate(booking.endDate)}
+                    </span>
+                  </div>
+                  <p className="mt-0.5 pl-5 text-[0.6rem] text-muted-foreground">
+                    {booking.quantity} unit{booking.quantity > 1 ? "s" : ""} ·{" "}
+                    {booking.units} period{booking.units > 1 ? "s" : ""}
+                  </p>
+                </TableCell>
+              )}
               {perspective === "customer" && (
                 <TableCell className="text-[0.72rem] whitespace-nowrap text-muted-foreground">
                   {formatDate(booking.createdAt)}

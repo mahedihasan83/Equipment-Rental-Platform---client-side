@@ -13,6 +13,7 @@ import {
   StatCard,
 } from "@/components/dashboard/page-header"
 import { EmptyState } from "@/components/empty-state"
+import { Pagination } from "@/components/pagination"
 import { ActionLink } from "@/components/ui/action"
 import { Skeleton } from "@/components/ui/skeleton"
 import { api, ApiError } from "@/lib/api"
@@ -36,6 +37,7 @@ export default function RentalsPage() {
   const [bookings, setBookings] = React.useState<Booking[]>([])
   const [loading, setLoading] = React.useState(true)
   const [tab, setTab] = React.useState<Tab>("all")
+  const [page, setPage] = React.useState(1)
   const [cancelling, setCancelling] = React.useState<Booking | null>(null)
   const [busy, setBusy] = React.useState(false)
 
@@ -88,6 +90,14 @@ export default function RentalsPage() {
     return booking.bookingStatus === tab
   })
 
+  const pageSize = 10
+  const pages = Math.max(1, Math.ceil(filtered.length / pageSize))
+  const currentPage = Math.min(page, pages)
+  const visible = filtered.slice(
+    (currentPage - 1) * pageSize,
+    currentPage * pageSize,
+  )
+
   const activeCount = bookings.filter((booking) =>
     ["pending", "confirmed", "ongoing"].includes(booking.bookingStatus),
   ).length
@@ -139,7 +149,10 @@ export default function RentalsPage() {
               <button
                 key={item.value}
                 type="button"
-                onClick={() => setTab(item.value)}
+                onClick={() => {
+                  setTab(item.value)
+                  setPage(1)
+                }}
                 className={cn(
                   "rounded-full px-2.5 py-1 text-[0.68rem] font-medium transition",
                   tab === item.value
@@ -162,7 +175,7 @@ export default function RentalsPage() {
           </div>
         ) : filtered.length > 0 ? (
           <div className="-mx-4 -mb-4 sm:-mx-5 sm:-mb-5">
-            <BookingsTable bookings={filtered} perspective="customer" />
+            <BookingsTable bookings={visible} perspective="customer" />
           </div>
         ) : (
           <EmptyState
@@ -177,6 +190,15 @@ export default function RentalsPage() {
           />
         )}
       </DashboardCard>
+
+      {filtered.length > pageSize && (
+        <Pagination
+          page={currentPage}
+          pages={pages}
+          onChange={setPage}
+          className="pb-2"
+        />
+      )}
 
       <ConfirmDialog
         open={Boolean(cancelling)}
