@@ -2,7 +2,7 @@
 
 import * as React from "react"
 import Image from "next/image"
-import { ImageIcon, Loader2, Save } from "lucide-react"
+import { ImageIcon, Loader2, Save, Upload } from "lucide-react"
 import { toast } from "sonner"
 
 import { ActionButton } from "@/components/ui/action"
@@ -12,6 +12,7 @@ import {
   RENTAL_TYPES,
 } from "@/lib/constants"
 import { formatCurrency, rentalUnit } from "@/lib/format"
+import { uploadToImgbb } from "@/lib/imgbb"
 import type { CreateEquipmentInput, Equipment } from "@/lib/types"
 import { cn } from "@/lib/utils"
 
@@ -47,12 +48,33 @@ export function EquipmentForm({
   })
   const [submitting, setSubmitting] = React.useState(false)
   const [imageOk, setImageOk] = React.useState(Boolean(initial?.image))
+  const [uploading, setUploading] = React.useState(false)
+  const fileRef = React.useRef<HTMLInputElement>(null)
 
   function update<K extends keyof CreateEquipmentInput>(
     key: K,
     value: CreateEquipmentInput[K],
   ) {
     setForm((current) => ({ ...current, [key]: value }))
+  }
+
+  async function handleUpload(event: React.ChangeEvent<HTMLInputElement>) {
+    const file = event.target.files?.[0]
+    event.target.value = ""
+    if (!file) return
+    setUploading(true)
+    try {
+      const url = await uploadToImgbb(file)
+      setImageOk(true)
+      update("image", url)
+      toast.success("Image uploaded", {
+        description: "The imgbb link was added to the listing.",
+      })
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Upload failed")
+    } finally {
+      setUploading(false)
+    }
   }
 
   async function handleSubmit(event: React.FormEvent) {
@@ -260,8 +282,21 @@ export function EquipmentForm({
               className="input-base"
               required
             />
-            <p className="mt-1 text-[0.62rem] text-muted-foreground">
-              Paste a hosted image URL (Unsplash, imgbb or your CDN).{" "}
+            <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-[0.62rem] text-muted-foreground">
+              <span>Paste a hosted image URL (Unsplash, imgbb or your CDN).</span>
+              <button
+                type="button"
+                onClick={() => fileRef.current?.click()}
+                disabled={uploading}
+                className="inline-flex items-center gap-1 font-semibold text-primary hover:underline disabled:opacity-50"
+              >
+                {uploading ? (
+                  <Loader2 className="size-3 animate-spin" />
+                ) : (
+                  <Upload className="size-3" />
+                )}
+                {uploading ? "Uploading…" : "Upload from device"}
+              </button>
               {!form.image && (
                 <button
                   type="button"
@@ -272,6 +307,13 @@ export function EquipmentForm({
                 </button>
               )}
             </p>
+            <input
+              ref={fileRef}
+              type="file"
+              accept="image/*"
+              className="hidden"
+              onChange={handleUpload}
+            />
           </div>
         </div>
       </Field>
