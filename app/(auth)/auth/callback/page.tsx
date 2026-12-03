@@ -16,8 +16,16 @@ function CallbackContent() {
   React.useEffect(() => {
     const token =
       searchParams.get("token") || searchParams.get("access_token") || ""
+    const error = searchParams.get("error")
 
     async function complete() {
+      if (error) {
+        setMessage("Google sign-in failed")
+        toast.error(error)
+        router.replace("/login")
+        return
+      }
+
       if (!token) {
         setMessage("Missing sign-in token")
         toast.error("Google sign-in did not return a token")
