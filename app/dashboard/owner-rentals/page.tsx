@@ -64,11 +64,13 @@ export default function OwnerRentalsPage() {
     try {
       const { data } = await api.bookings.setStatus(id, bookingStatus)
       setBookings((current) =>
-        current.map((booking) => (booking._id === data._id ? data : booking)),
+        current.map((booking) => (booking._id === data._id ? data : booking))
       )
       toast.success(`Booking marked ${bookingStatus}`)
     } catch (error) {
-      toast.error(error instanceof ApiError ? error.message : "Could not update booking")
+      toast.error(
+        error instanceof ApiError ? error.message : "Could not update booking"
+      )
     } finally {
       setBusyId(null)
     }
@@ -79,9 +81,11 @@ export default function OwnerRentalsPage() {
       ? bookings
       : bookings.filter((booking) => booking.bookingStatus === tab)
 
-  const pending = bookings.filter((booking) => booking.bookingStatus === "pending")
+  const pending = bookings.filter(
+    (booking) => booking.bookingStatus === "pending"
+  )
   const active = bookings.filter((booking) =>
-    ["confirmed", "ongoing"].includes(booking.bookingStatus),
+    ["confirmed", "ongoing"].includes(booking.bookingStatus)
   )
   const earnings = bookings
     .filter((booking) => booking.paymentStatus === "paid")
@@ -96,14 +100,23 @@ export default function OwnerRentalsPage() {
       />
 
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-        <StatCard label="Bookings" value={bookings.length} icon={CalendarCheck} />
+        <StatCard
+          label="Bookings"
+          value={bookings.length}
+          icon={CalendarCheck}
+        />
         <StatCard
           label="Awaiting approval"
           value={pending.length}
           icon={Clock3}
           tone="signal"
         />
-        <StatCard label="Active rentals" value={active.length} icon={Truck} tone="sky" />
+        <StatCard
+          label="Active rentals"
+          value={active.length}
+          icon={Truck}
+          tone="sky"
+        />
         <StatCard
           label="Rental income"
           value={formatCurrency(earnings)}
@@ -115,11 +128,12 @@ export default function OwnerRentalsPage() {
       {pending.length > 0 && (
         <div className="rounded-2xl border border-signal/35 bg-signal/10 p-4">
           <p className="text-[0.8rem] font-semibold">
-            {pending.length} booking{pending.length > 1 ? "s" : ""} waiting on you
+            {pending.length} booking{pending.length > 1 ? "s" : ""} waiting on
+            you
           </p>
           <p className="mt-0.5 text-[0.7rem] text-muted-foreground">
-            Renters are more likely to complete payment when you respond within a
-            few hours.
+            Renters are more likely to complete payment when you respond within
+            a few hours.
           </p>
         </div>
       )}
@@ -138,7 +152,7 @@ export default function OwnerRentalsPage() {
                   "rounded-full px-2.5 py-1 text-[0.68rem] font-medium transition",
                   tab === item.value
                     ? "bg-primary text-primary-foreground"
-                    : "text-muted-foreground hover:bg-muted hover:text-foreground",
+                    : "text-muted-foreground hover:bg-muted hover:text-foreground"
                 )}
               >
                 {item.label}
@@ -168,7 +182,10 @@ export default function OwnerRentalsPage() {
             icon={CalendarCheck}
             title={tab === "all" ? "No bookings yet" : `No ${tab} bookings`}
             description="When someone books your equipment the request lands here."
-            action={{ label: "Manage listings", href: "/dashboard/my-equipment" }}
+            action={{
+              label: "Manage listings",
+              href: "/dashboard/my-equipment",
+            }}
           />
         )}
       </DashboardCard>

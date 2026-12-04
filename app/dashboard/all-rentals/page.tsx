@@ -1,7 +1,12 @@
 "use client"
 
 import * as React from "react"
-import { CalendarCheck, CircleDollarSign, TrendingUp, Truck } from "lucide-react"
+import {
+  CalendarCheck,
+  CircleDollarSign,
+  TrendingUp,
+  Truck,
+} from "lucide-react"
 import { toast } from "sonner"
 
 import { AccessDenied } from "@/components/dashboard/access-denied"
@@ -64,11 +69,13 @@ export default function AllRentalsPage() {
     try {
       const { data } = await api.bookings.setStatus(id, bookingStatus)
       setBookings((current) =>
-        current.map((booking) => (booking._id === data._id ? data : booking)),
+        current.map((booking) => (booking._id === data._id ? data : booking))
       )
       toast.success(`Booking marked ${bookingStatus}`)
     } catch (error) {
-      toast.error(error instanceof ApiError ? error.message : "Could not update booking")
+      toast.error(
+        error instanceof ApiError ? error.message : "Could not update booking"
+      )
     } finally {
       setBusyId(null)
     }
@@ -83,7 +90,7 @@ export default function AllRentalsPage() {
     .filter((booking) => booking.paymentStatus === "paid")
     .reduce((total, booking) => total + booking.totalAmount, 0)
   const active = bookings.filter((booking) =>
-    ["confirmed", "ongoing"].includes(booking.bookingStatus),
+    ["confirmed", "ongoing"].includes(booking.bookingStatus)
   ).length
 
   return (
@@ -95,7 +102,11 @@ export default function AllRentalsPage() {
       />
 
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-        <StatCard label="Bookings" value={bookings.length} icon={CalendarCheck} />
+        <StatCard
+          label="Bookings"
+          value={bookings.length}
+          icon={CalendarCheck}
+        />
         <StatCard label="Active" value={active} icon={Truck} tone="sky" />
         <StatCard
           label="Paid revenue"
@@ -107,7 +118,13 @@ export default function AllRentalsPage() {
           label="Avg. booking"
           value={
             bookings.length
-              ? formatCurrency(revenue / Math.max(1, bookings.filter((b) => b.paymentStatus === "paid").length))
+              ? formatCurrency(
+                  revenue /
+                    Math.max(
+                      1,
+                      bookings.filter((b) => b.paymentStatus === "paid").length
+                    )
+                )
               : formatCurrency(0)
           }
           icon={TrendingUp}
@@ -129,7 +146,7 @@ export default function AllRentalsPage() {
                   "rounded-full px-2.5 py-1 text-[0.68rem] font-medium transition",
                   tab === item.value
                     ? "bg-primary text-primary-foreground"
-                    : "text-muted-foreground hover:bg-muted hover:text-foreground",
+                    : "text-muted-foreground hover:bg-muted hover:text-foreground"
                 )}
               >
                 {item.label}

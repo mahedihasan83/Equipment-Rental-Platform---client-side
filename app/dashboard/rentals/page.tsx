@@ -69,14 +69,16 @@ export default function RentalsPage() {
     try {
       const { data } = await api.bookings.setStatus(cancelling._id, "cancelled")
       setBookings((current) =>
-        current.map((booking) => (booking._id === data._id ? data : booking)),
+        current.map((booking) => (booking._id === data._id ? data : booking))
       )
       toast.success("Booking cancelled", {
         description: "The owner has been notified and the dates were released.",
       })
       setCancelling(null)
     } catch (error) {
-      toast.error(error instanceof ApiError ? error.message : "Could not cancel")
+      toast.error(
+        error instanceof ApiError ? error.message : "Could not cancel"
+      )
     } finally {
       setBusy(false)
     }
@@ -95,11 +97,11 @@ export default function RentalsPage() {
   const currentPage = Math.min(page, pages)
   const visible = filtered.slice(
     (currentPage - 1) * pageSize,
-    currentPage * pageSize,
+    currentPage * pageSize
   )
 
   const activeCount = bookings.filter((booking) =>
-    ["pending", "confirmed", "ongoing"].includes(booking.bookingStatus),
+    ["pending", "confirmed", "ongoing"].includes(booking.bookingStatus)
   ).length
   const spent = bookings
     .filter((booking) => booking.paymentStatus === "paid")
@@ -119,7 +121,11 @@ export default function RentalsPage() {
       />
 
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-        <StatCard label="Bookings" value={bookings.length} icon={CalendarCheck} />
+        <StatCard
+          label="Bookings"
+          value={bookings.length}
+          icon={CalendarCheck}
+        />
         <StatCard
           label="Active"
           value={activeCount}
@@ -128,7 +134,9 @@ export default function RentalsPage() {
         />
         <StatCard
           label="Completed"
-          value={bookings.filter((item) => item.bookingStatus === "completed").length}
+          value={
+            bookings.filter((item) => item.bookingStatus === "completed").length
+          }
           icon={Truck}
           tone="emerald"
         />
@@ -157,7 +165,7 @@ export default function RentalsPage() {
                   "rounded-full px-2.5 py-1 text-[0.68rem] font-medium transition",
                   tab === item.value
                     ? "bg-primary text-primary-foreground"
-                    : "text-muted-foreground hover:bg-muted hover:text-foreground",
+                    : "text-muted-foreground hover:bg-muted hover:text-foreground"
                 )}
               >
                 {item.label}

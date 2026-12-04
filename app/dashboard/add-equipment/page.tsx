@@ -45,7 +45,7 @@ export default function AddEquipmentPage() {
                 toast.error(
                   error instanceof ApiError
                     ? error.message
-                    : "Could not create the listing",
+                    : "Could not create the listing"
                 )
               }
             }}
@@ -55,8 +55,7 @@ export default function AddEquipmentPage() {
         <aside className="space-y-4">
           <div className="rounded-2xl border border-border bg-card p-4">
             <p className="flex items-center gap-2 text-[0.8rem] font-semibold">
-              <Info className="size-4 text-primary" />
-              A listing that books
+              <Info className="size-4 text-primary" />A listing that books
             </p>
             <ul className="mt-3 space-y-2.5 text-[0.7rem] leading-relaxed text-muted-foreground">
               {[

@@ -5,7 +5,8 @@ import { PageLoader } from "@/components/ui/spinner"
 
 export const metadata = {
   title: "Sign in",
-  description: "Sign in to your RigRent account to manage rentals and listings.",
+  description:
+    "Sign in to your RigRent account to manage rentals and listings.",
 }
 
 export default function LoginPage() {

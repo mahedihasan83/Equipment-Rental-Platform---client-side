@@ -51,7 +51,9 @@ export default function MyEquipmentPage() {
       const response = await api.equipment.mine()
       setItems(response.data)
     } catch (error) {
-      toast.error(error instanceof ApiError ? error.message : "Could not load listings")
+      toast.error(
+        error instanceof ApiError ? error.message : "Could not load listings"
+      )
     } finally {
       setLoading(false)
     }
@@ -67,12 +69,14 @@ export default function MyEquipmentPage() {
     try {
       const { data } = await api.equipment.update(editing._id, input)
       setItems((current) =>
-        current.map((item) => (item._id === data._id ? data : item)),
+        current.map((item) => (item._id === data._id ? data : item))
       )
       setEditing(null)
       toast.success("Listing updated")
     } catch (error) {
-      toast.error(error instanceof ApiError ? error.message : "Could not update listing")
+      toast.error(
+        error instanceof ApiError ? error.message : "Could not update listing"
+      )
     }
   }
 
@@ -85,7 +89,9 @@ export default function MyEquipmentPage() {
       toast.success("Listing removed")
       setDeleting(null)
     } catch (error) {
-      toast.error(error instanceof ApiError ? error.message : "Could not remove listing")
+      toast.error(
+        error instanceof ApiError ? error.message : "Could not remove listing"
+      )
     } finally {
       setBusy(false)
     }
@@ -142,7 +148,10 @@ export default function MyEquipmentPage() {
           <EmptyState
             title="No listings yet"
             description="Add your first machine and start earning from the days it would otherwise sit idle."
-            action={{ label: "Add equipment", href: "/dashboard/add-equipment" }}
+            action={{
+              label: "Add equipment",
+              href: "/dashboard/add-equipment",
+            }}
           />
         ) : (
           <div className="-mx-4 -mb-4 sm:-mx-5 sm:-mb-5">
@@ -230,7 +239,10 @@ export default function MyEquipmentPage() {
         )}
       </DashboardCard>
 
-      <Dialog open={Boolean(editing)} onOpenChange={(open) => !open && setEditing(null)}>
+      <Dialog
+        open={Boolean(editing)}
+        onOpenChange={(open) => !open && setEditing(null)}
+      >
         <DialogContent className="max-h-[92vh] overflow-y-auto sm:max-w-2xl">
           <DialogHeader>
             <DialogTitle className="font-display text-xl font-semibold">

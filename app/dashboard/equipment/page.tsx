@@ -3,7 +3,16 @@
 import * as React from "react"
 import Image from "next/image"
 import Link from "next/link"
-import { Check, ExternalLink, Package, Pencil, Search, ShieldCheck, Trash2, X } from "lucide-react"
+import {
+  Check,
+  ExternalLink,
+  Package,
+  Pencil,
+  Search,
+  ShieldCheck,
+  Trash2,
+  X,
+} from "lucide-react"
 import { toast } from "sonner"
 
 import { AccessDenied } from "@/components/dashboard/access-denied"
@@ -36,7 +45,11 @@ import {
 import { api, ApiError } from "@/lib/api"
 import { useRequireAuth } from "@/lib/auth-provider"
 import { formatCurrency, rentalUnit } from "@/lib/format"
-import type { CreateEquipmentInput, Equipment, EquipmentStatus } from "@/lib/types"
+import type {
+  CreateEquipmentInput,
+  Equipment,
+  EquipmentStatus,
+} from "@/lib/types"
 import { cn } from "@/lib/utils"
 
 const tabs: { value: EquipmentStatus | "all"; label: string }[] = [
@@ -84,11 +97,15 @@ export default function AdminEquipmentPage() {
     try {
       const { data } = await api.equipment.setStatus(target._id, next)
       setItems((current) =>
-        current.map((item) => (item._id === data._id ? data : item)),
+        current.map((item) => (item._id === data._id ? data : item))
       )
-      toast.success(next === "approved" ? "Listing approved" : "Listing rejected")
+      toast.success(
+        next === "approved" ? "Listing approved" : "Listing rejected"
+      )
     } catch (error) {
-      toast.error(error instanceof ApiError ? error.message : "Could not update listing")
+      toast.error(
+        error instanceof ApiError ? error.message : "Could not update listing"
+      )
     } finally {
       setBusyId(null)
     }
@@ -103,7 +120,9 @@ export default function AdminEquipmentPage() {
       toast.success("Listing removed")
       setDeleting(null)
     } catch (error) {
-      toast.error(error instanceof ApiError ? error.message : "Could not remove listing")
+      toast.error(
+        error instanceof ApiError ? error.message : "Could not remove listing"
+      )
     } finally {
       setDeleteBusy(false)
     }
@@ -114,12 +133,14 @@ export default function AdminEquipmentPage() {
     try {
       const { data } = await api.equipment.update(editing._id, input)
       setItems((current) =>
-        current.map((item) => (item._id === data._id ? data : item)),
+        current.map((item) => (item._id === data._id ? data : item))
       )
       setEditing(null)
       toast.success("Listing updated")
     } catch (error) {
-      toast.error(error instanceof ApiError ? error.message : "Could not update listing")
+      toast.error(
+        error instanceof ApiError ? error.message : "Could not update listing"
+      )
     }
   }
 
@@ -148,8 +169,18 @@ export default function AdminEquipmentPage() {
 
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
         <StatCard label="Listings" value={items.length} icon={Package} />
-        <StatCard label="Approved" value={approved} icon={ShieldCheck} tone="emerald" />
-        <StatCard label="Pending" value={pending} icon={Package} tone="signal" />
+        <StatCard
+          label="Approved"
+          value={approved}
+          icon={ShieldCheck}
+          tone="emerald"
+        />
+        <StatCard
+          label="Pending"
+          value={pending}
+          icon={Package}
+          tone="signal"
+        />
         <StatCard label="Rejected" value={rejected} icon={X} tone="rose" />
       </div>
 
@@ -182,7 +213,7 @@ export default function AdminEquipmentPage() {
                 "rounded-full px-2.5 py-1 text-[0.68rem] font-medium transition",
                 tab === item.value
                   ? "bg-primary text-primary-foreground"
-                  : "text-muted-foreground hover:bg-muted hover:text-foreground",
+                  : "text-muted-foreground hover:bg-muted hover:text-foreground"
               )}
             >
               {item.label}
@@ -233,7 +264,9 @@ export default function AdminEquipmentPage() {
                         </span>
                         <span className="min-w-0">
                           <span className="flex items-center gap-1 text-[0.8rem] font-semibold group-hover:underline">
-                            <span className="max-w-52 truncate">{item.name}</span>
+                            <span className="max-w-52 truncate">
+                              {item.name}
+                            </span>
                             <ExternalLink className="size-3 shrink-0 text-muted-foreground" />
                           </span>
                           <span className="block text-[0.62rem] text-muted-foreground">
@@ -330,7 +363,10 @@ export default function AdminEquipmentPage() {
         )}
       </DashboardCard>
 
-      <Dialog open={Boolean(editing)} onOpenChange={(open) => !open && setEditing(null)}>
+      <Dialog
+        open={Boolean(editing)}
+        onOpenChange={(open) => !open && setEditing(null)}
+      >
         <DialogContent className="max-h-[92vh] overflow-y-auto sm:max-w-2xl">
           <DialogHeader>
             <DialogTitle className="font-display text-xl font-semibold">

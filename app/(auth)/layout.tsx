@@ -56,7 +56,8 @@ export default function AuthLayout({
               <Quote className="size-5 text-white/30" />
               <blockquote className="mt-2 text-[0.82rem] leading-relaxed text-white/75">
                 “We furnished a 200-guest wedding entirely through RigRent. The
-                owner was responsive and the marquee was better than the photos.”
+                owner was responsive and the marquee was better than the
+                photos.”
               </blockquote>
               <figcaption className="mt-4 flex items-center gap-3">
                 <span className="grid size-9 place-items-center rounded-full bg-signal font-mono text-[0.6rem] font-bold text-signal-foreground">
@@ -98,7 +99,8 @@ export default function AuthLayout({
           <div className="w-full max-w-md">{children}</div>
         </div>
         <p className="px-6 pb-6 text-center text-[0.68rem] text-muted-foreground">
-          By continuing you agree to the RigRent rental terms and privacy policy.
+          By continuing you agree to the RigRent rental terms and privacy
+          policy.
         </p>
       </main>
     </div>

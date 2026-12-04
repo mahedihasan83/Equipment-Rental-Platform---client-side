@@ -68,11 +68,17 @@ export default function AdminUsersPage() {
     try {
       const { user } = await api.users.updateRole(target._id, role)
       setUsers((current) =>
-        current.map((item) => (item._id === user._id ? { ...item, ...user } : item)),
+        current.map((item) =>
+          item._id === user._id ? { ...item, ...user } : item
+        )
       )
-      toast.success(`${target.name} is now ${role === "owner" ? "an owner" : `a ${role}`}`)
+      toast.success(
+        `${target.name} is now ${role === "owner" ? "an owner" : `a ${role}`}`
+      )
     } catch (error) {
-      toast.error(error instanceof ApiError ? error.message : "Could not change role")
+      toast.error(
+        error instanceof ApiError ? error.message : "Could not change role"
+      )
     } finally {
       setBusyId(null)
     }
@@ -87,7 +93,9 @@ export default function AdminUsersPage() {
       toast.success("User removed")
       setDeleting(null)
     } catch (error) {
-      toast.error(error instanceof ApiError ? error.message : "Could not remove user")
+      toast.error(
+        error instanceof ApiError ? error.message : "Could not remove user"
+      )
     } finally {
       setDeleteBusy(false)
     }
@@ -119,7 +127,12 @@ export default function AdminUsersPage() {
         <StatCard label="Total users" value={users.length} icon={Users} />
         <StatCard label="Customers" value={customers} icon={Users} tone="sky" />
         <StatCard label="Owners" value={owners} icon={UserCog} tone="emerald" />
-        <StatCard label="Admins" value={admins} icon={ShieldCheck} tone="signal" />
+        <StatCard
+          label="Admins"
+          value={admins}
+          icon={ShieldCheck}
+          tone="signal"
+        />
       </div>
 
       <DashboardCard
@@ -139,7 +152,9 @@ export default function AdminUsersPage() {
             </div>
             <select
               value={roleFilter}
-              onChange={(event) => setRoleFilter(event.target.value as Role | "all")}
+              onChange={(event) =>
+                setRoleFilter(event.target.value as Role | "all")
+              }
               aria-label="Filter by role"
               className="h-8 rounded-full border border-border bg-background px-2.5 text-[0.7rem] outline-none focus:border-ring"
             >
@@ -178,10 +193,16 @@ export default function AdminUsersPage() {
                     <TableRow key={user._id}>
                       <TableCell>
                         <div className="flex items-center gap-3">
-                          <Avatar src={user.photoURL} name={user.name} className="size-9" />
+                          <Avatar
+                            src={user.photoURL}
+                            name={user.name}
+                            className="size-9"
+                          />
                           <div className="min-w-0">
                             <p className="flex items-center gap-1.5 text-[0.8rem] font-semibold">
-                              <span className="max-w-48 truncate">{user.name}</span>
+                              <span className="max-w-48 truncate">
+                                {user.name}
+                              </span>
                               {isMe && (
                                 <span className="rounded-full bg-primary/10 px-1.5 py-0.5 text-[0.52rem] font-semibold text-primary">
                                   You
@@ -207,7 +228,7 @@ export default function AdminUsersPage() {
                           aria-label={`Role for ${user.name}`}
                           className={cn(
                             "h-8 rounded-full border border-border bg-background px-2.5 text-[0.7rem] font-medium capitalize outline-none focus:border-ring",
-                            busyId === user._id && "opacity-60",
+                            busyId === user._id && "opacity-60"
                           )}
                         >
                           {roles.map((role) => (

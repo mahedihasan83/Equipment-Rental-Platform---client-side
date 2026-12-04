@@ -1,7 +1,16 @@
 "use client"
 
 import * as React from "react"
-import { Camera, Check, Mail, MapPin, Phone, Save, ShieldCheck, User } from "lucide-react"
+import {
+  Camera,
+  Check,
+  Mail,
+  MapPin,
+  Phone,
+  Save,
+  ShieldCheck,
+  User,
+} from "lucide-react"
 import { toast } from "sonner"
 
 import { PageHeader } from "@/components/dashboard/page-header"
@@ -52,7 +61,9 @@ export default function ProfilePage() {
       setUser(updated)
       toast.success("Profile saved")
     } catch (error) {
-      toast.error(error instanceof ApiError ? error.message : "Could not save profile")
+      toast.error(
+        error instanceof ApiError ? error.message : "Could not save profile"
+      )
     } finally {
       setSaving(false)
     }
@@ -93,7 +104,9 @@ export default function ProfilePage() {
                 <p className="truncate font-display text-xl font-semibold">
                   {name || user.name}
                 </p>
-                <p className="truncate text-[0.72rem] text-white/60">{user.email}</p>
+                <p className="truncate text-[0.72rem] text-white/60">
+                  {user.email}
+                </p>
                 <span className="mt-1.5 inline-flex items-center gap-1 rounded-full border border-white/15 bg-white/5 px-2 py-0.5 font-mono text-[0.52rem] tracking-[0.14em] uppercase">
                   {roleLabel[user.role]}
                 </span>
@@ -178,7 +191,7 @@ export default function ProfilePage() {
                     onChange={(event) => setAddress(event.target.value)}
                     rows={2}
                     placeholder="Street, city, postcode"
-                    className="w-full rounded-xl border border-input bg-card py-2.5 pr-3.5 pl-10 text-sm outline-none transition focus:border-ring focus:ring-3 focus:ring-ring/15"
+                    className="w-full rounded-xl border border-input bg-card py-2.5 pr-3.5 pl-10 text-sm transition outline-none focus:border-ring focus:ring-3 focus:ring-ring/15"
                   />
                 </div>
               </div>
@@ -189,7 +202,11 @@ export default function ProfilePage() {
                 Saved securely against your JWT session.
               </p>
               <ActionButton type="submit" disabled={saving || !dirty}>
-                {saving ? <Spinner className="size-4" /> : <Save className="size-4" />}
+                {saving ? (
+                  <Spinner className="size-4" />
+                ) : (
+                  <Save className="size-4" />
+                )}
                 {saving ? "Saving…" : "Save changes"}
               </ActionButton>
             </div>
@@ -232,7 +249,9 @@ export default function ProfilePage() {
               Good to know
             </p>
             <ul className="mt-3 space-y-2 text-[0.7rem] leading-relaxed text-muted-foreground">
-              <li>Owners see your phone number only after a booking is confirmed.</li>
+              <li>
+                Owners see your phone number only after a booking is confirmed.
+              </li>
               <li>A complete address makes checkout one tap faster.</li>
               <li>Profile photos are pulled from the URL you provide.</li>
             </ul>

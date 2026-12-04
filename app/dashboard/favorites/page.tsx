@@ -6,10 +6,7 @@ import Link from "next/link"
 import { ExternalLink, Heart, Trash2 } from "lucide-react"
 import { toast } from "sonner"
 
-import {
-  DashboardCard,
-  PageHeader,
-} from "@/components/dashboard/page-header"
+import { DashboardCard, PageHeader } from "@/components/dashboard/page-header"
 import { AccessDenied } from "@/components/dashboard/access-denied"
 import { EmptyState } from "@/components/empty-state"
 import { Skeleton } from "@/components/ui/skeleton"
@@ -59,10 +56,14 @@ export default function FavoritesPage() {
     setBusyId(equipment._id)
     try {
       await api.favorites.remove(equipment._id)
-      setItems((current) => current.filter((item) => item._id !== equipment._id))
+      setItems((current) =>
+        current.filter((item) => item._id !== equipment._id)
+      )
       toast.success("Removed from favorites")
     } catch (error) {
-      toast.error(error instanceof ApiError ? error.message : "Could not remove")
+      toast.error(
+        error instanceof ApiError ? error.message : "Could not remove"
+      )
     } finally {
       setBusyId(null)
     }
@@ -126,7 +127,9 @@ export default function FavoritesPage() {
                         </span>
                         <span className="min-w-0">
                           <span className="flex items-center gap-1 text-[0.8rem] font-semibold group-hover:underline">
-                            <span className="max-w-52 truncate">{item.name}</span>
+                            <span className="max-w-52 truncate">
+                              {item.name}
+                            </span>
                             <ExternalLink className="size-3 shrink-0 text-muted-foreground" />
                           </span>
                           <span className="block text-[0.62rem] text-muted-foreground">
@@ -150,10 +153,10 @@ export default function FavoritesPage() {
                     <TableCell>
                       <span
                         className={cn(
-                          "inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[0.68rem] font-semibold ring-1 ring-inset whitespace-nowrap",
+                          "inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[0.68rem] font-semibold whitespace-nowrap ring-1 ring-inset",
                           item.availableQuantity > 0
                             ? "bg-emerald-600/10 text-emerald-700 ring-emerald-600/20 dark:text-emerald-300"
-                            : "bg-amber-500/12 text-amber-700 ring-amber-600/20 dark:text-amber-300",
+                            : "bg-amber-500/12 text-amber-700 ring-amber-600/20 dark:text-amber-300"
                         )}
                       >
                         <span

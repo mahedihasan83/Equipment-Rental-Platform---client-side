@@ -5,14 +5,7 @@ import { TOKEN_COOKIE } from "@/lib/constants"
 const PROTECTED_PREFIXES = ["/dashboard", "/checkout", "/payment"]
 const AUTH_PAGES = ["/login", "/register"]
 
-/**
- * Edge guard for the JWT session cookie.
- *
- * The token itself is verified by the Express API on every request. This proxy
- * only performs the cheap redirect work: send guests away from private routes
- * and keep signed-in users out of the auth screens. Because the cookie is set
- * alongside localStorage, a hard refresh on a private route stays signed in.
- */
+
 export function proxy(request: NextRequest) {
   const { pathname, search } = request.nextUrl
   const token = request.cookies.get(TOKEN_COOKIE)?.value

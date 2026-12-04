@@ -29,7 +29,7 @@ function PaymentResult() {
 
   const [booking, setBooking] = React.useState<Booking | null>(null)
   const [state, setState] = React.useState<"loading" | "success" | "error">(
-    "loading",
+    "loading"
   )
   const [error, setError] = React.useState("")
 
@@ -179,7 +179,14 @@ function PaymentResult() {
 
         <p className="mt-5 text-center text-[0.7rem] text-muted-foreground">
           Need to change something?{" "}
-          <Link href="/dashboard/rentals" className={actionClass({ variant: "ghost", size: "sm", className: "h-auto px-1 py-0 text-primary underline" })}>
+          <Link
+            href="/dashboard/rentals"
+            className={actionClass({
+              variant: "ghost",
+              size: "sm",
+              className: "h-auto px-1 py-0 text-primary underline",
+            })}
+          >
             Manage this booking
           </Link>
         </p>

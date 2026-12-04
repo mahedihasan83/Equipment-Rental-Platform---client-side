@@ -44,7 +44,9 @@ function PaymentCancelled() {
       <div className="mt-8 grid w-full max-w-lg gap-3 text-left sm:grid-cols-2">
         <div className="rounded-2xl border border-border bg-card p-4">
           <CalendarClock className="size-4 text-primary" />
-          <p className="mt-2 text-[0.78rem] font-semibold">Dates held briefly</p>
+          <p className="mt-2 text-[0.78rem] font-semibold">
+            Dates held briefly
+          </p>
           <p className="mt-1 text-[0.7rem] text-muted-foreground">
             Unpaid bookings expire automatically, so owners never lose a slot.
           </p>
