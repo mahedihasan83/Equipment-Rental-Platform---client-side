@@ -7,7 +7,7 @@ Equipment Rental Platform
 The Equipment Rental Platform is a web-based application where users can rent different types of equipment easily. Equipment owners can list their products for rent, customers can browse and book equipment, and administrators can manage the platform.
 
 ## 🌐 Live Website
-Live URL: 
+Live URL: https://equipment-rental-platform-client-si.vercel.app/
 
 ## ✨ Key Features
 
